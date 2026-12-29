@@ -15,6 +15,7 @@ class TrackInfo:
     disc_number: int | None = None
     disc_total: int | None = None
     cover_url: str | None = None
+    source_url: str | None = None
 
     @property
     def search_query(self) -> str:

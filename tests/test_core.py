@@ -182,5 +182,42 @@ class TestSpotifyParser(unittest.TestCase):
             self.assertEqual(result, ("playlist", "Minha Playlist", ["Faixa A - Artista A"]))
 
 
+class YouTubeSourceTests(unittest.TestCase):
+    def test_is_youtube_url(self) -> None:
+        from core.youtube_source import is_youtube_url
+
+        self.assertTrue(is_youtube_url("https://www.youtube.com/playlist?list=PL1234567890"))
+        self.assertTrue(is_youtube_url("https://music.youtube.com/watch?v=WeYzpBR9AMM"))
+        self.assertTrue(is_youtube_url("https://youtu.be/WeYzpBR9AMM"))
+        self.assertFalse(is_youtube_url("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"))
+
+    def test_normalize_youtube_url_prefers_playlist(self) -> None:
+        from core.youtube_source import normalize_youtube_url
+
+        self.assertEqual(
+            normalize_youtube_url("https://www.youtube.com/watch?v=WeYzpBR9AMM&list=PLabc123"),
+            "https://www.youtube.com/playlist?list=PLabc123",
+        )
+        # Mix automatico (RD...) mantem o video individual
+        self.assertEqual(
+            normalize_youtube_url("https://www.youtube.com/watch?v=WeYzpBR9AMM&list=RDWeYzpBR9AMM"),
+            "https://www.youtube.com/watch?v=WeYzpBR9AMM&list=RDWeYzpBR9AMM",
+        )
+
+    def test_extract_video_id_and_artist_title(self) -> None:
+        from core.youtube_source import extract_youtube_video_id, parse_youtube_artist_and_title
+
+        self.assertEqual(extract_youtube_video_id("https://youtu.be/WeYzpBR9AMM"), "WeYzpBR9AMM")
+        self.assertEqual(extract_youtube_video_id("https://www.youtube.com/watch?v=WeYzpBR9AMM"), "WeYzpBR9AMM")
+        self.assertEqual(
+            parse_youtube_artist_and_title("Cena Sonora - Rude Cruz (Official Audio)", "Cena Sonora - Topic"),
+            ("Cena Sonora", "Rude Cruz"),
+        )
+        self.assertEqual(
+            parse_youtube_artist_and_title("Rude Cruz", "Cena Sonora - Topic"),
+            ("Cena Sonora", "Rude Cruz"),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.5] - 2026-12-29
+
+### Added
+
+- Suporte direto a **playlists, álbuns e vídeos públicos do YouTube e YouTube Music** (`core/youtube_source.py`), reaproveitando o mesmo campo de URL da interface (`ui/app.py`) e do modo console (`main.py`).
+- Campo opcional `source_url` em `TrackInfo` (`core/models.py`) para permitir download direto em `core/downloader.py` sem repetir a busca.
+- Vídeos avulsos do YouTube são organizados automaticamente na pasta `Avulsas`; playlists preservam o nome e a ordem, convertendo para MP3 com tags ID3v2.3 e capa JPEG (`hqdefault.jpg`).
+- Testes unitários em `tests/test_core.py` para detecção de URL do YouTube, normalização de playlist e extração de vídeo/artista/título (18/18 OK).
+
+### Packaging
+
+- Versão do produto atualizada para `2.0.5`.
+- Executável: `release/BibliotecaOffline_v2.0.5.exe`.
+- Instalador Inno Setup: `release/BibliotecaOffline_Setup_v2.0.5.exe`.
+- SHA-256 do instalador: `27E0CE5342FBFDD05BE25AD0135855BBD0E4E8FEEA32E402B2CD1202717236D3`.
+
 ## [2.0.4] - 2026-12-21
 
 ### Fixed

@@ -13,6 +13,7 @@ from core.downloader import (
     migrate_legacy_cookie_file,
 )
 from core.spotify_parser import extract_playlist_data_with_metadata
+from core.youtube_source import extract_youtube_collection, is_youtube_url
 
 
 DEFAULT_OUTPUT_DIR = Path.home() / "Music" / "Biblioteca Offline"
@@ -23,24 +24,36 @@ def main() -> None:
     print("   BIBLIOTECA OFFLINE (modo console)")
     print("=" * 60)
 
-    playlist_url = input("\nCole a URL da playlist/album/faixa publica do Spotify aqui: ").strip()
+    playlist_url = input("\nCole a URL da playlist/album/faixa do Spotify ou YouTube aqui: ").strip()
     if not playlist_url:
         print("[ERRO] Nenhuma URL fornecida. Saindo.")
         sys.exit(1)
 
-    print("\n[ETAPA 1/3] Extraindo informacoes do Spotify...")
-    try:
-        collection_type, playlist_name, musicas = extract_playlist_data_with_metadata(playlist_url, print)
-        if not musicas:
-            print("A playlist esta vazia.")
-            sys.exit(0)
-        print(f"  [SUCESSO] {len(musicas)} musicas encontradas.\n")
-    except ValueError as error:
-        print(f"\n[ERRO FATAL] {error}")
-        sys.exit(1)
-    except requests.exceptions.RequestException as error:
-        print(f"\n[ERRO FATAL] Falha de conexao com o Spotify: {error}")
-        sys.exit(1)
+    if is_youtube_url(playlist_url):
+        print("\n[ETAPA 1/3] Extraindo informacoes do YouTube...")
+        try:
+            collection_type, playlist_name, musicas = extract_youtube_collection(playlist_url, print)
+            if not musicas:
+                print("A playlist esta vazia.")
+                sys.exit(0)
+            print(f"  [SUCESSO] {len(musicas)} musicas encontradas.\n")
+        except ValueError as error:
+            print(f"\n[ERRO FATAL] {error}")
+            sys.exit(1)
+    else:
+        print("\n[ETAPA 1/3] Extraindo informacoes do Spotify...")
+        try:
+            collection_type, playlist_name, musicas = extract_playlist_data_with_metadata(playlist_url, print)
+            if not musicas:
+                print("A playlist esta vazia.")
+                sys.exit(0)
+            print(f"  [SUCESSO] {len(musicas)} musicas encontradas.\n")
+        except ValueError as error:
+            print(f"\n[ERRO FATAL] {error}")
+            sys.exit(1)
+        except requests.exceptions.RequestException as error:
+            print(f"\n[ERRO FATAL] Falha de conexao com o Spotify: {error}")
+            sys.exit(1)
 
     print("[ETAPA 2/3] Preparando pasta de destino...")
     dir_path = DEFAULT_OUTPUT_DIR / playlist_name

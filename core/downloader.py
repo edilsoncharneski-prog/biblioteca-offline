@@ -477,31 +477,35 @@ def download_music(
     log(f"  URL/processamento: {search_query}")
     log(f"  Pasta de saida: {output_path}")
 
-    search_cookie_modes: list[Path | None] = [cookie_file, None] if cookie_file else [None]
-    target_url = None
-    search_error = ""
-    for cookie_mode in search_cookie_modes:
-        if cancel_event and cancel_event.is_set():
-            return False, "Download cancelado pelo usuario."
-        target_url, _, search_error = find_youtube_result(
-            yt_dlp_path,
-            search_query,
-            cookie_mode,
-            log,
-            source_album,
-            cancel_event=cancel_event,
-            track_name=track_info.title,
-            artist_name=track_info.artist,
-        )
-        if target_url:
-            break
-        if cancel_event and cancel_event.is_set():
-            return False, "Download cancelado pelo usuario."
-        if cookie_mode and None in search_cookie_modes:
-            log("  Busca com cookies falhou; repetindo a consulta sem cookies.")
-    if not target_url:
-        log(f"  Falha ao escolher resultado: {shorten_error(search_error)}")
-        return False, summarize_download_error(search_error, using_cookie_file)
+    if track_info.source_url:
+        target_url = track_info.source_url
+        log(f"  URL direta do YouTube: {target_url}")
+    else:
+        search_cookie_modes: list[Path | None] = [cookie_file, None] if cookie_file else [None]
+        target_url = None
+        search_error = ""
+        for cookie_mode in search_cookie_modes:
+            if cancel_event and cancel_event.is_set():
+                return False, "Download cancelado pelo usuario."
+            target_url, _, search_error = find_youtube_result(
+                yt_dlp_path,
+                search_query,
+                cookie_mode,
+                log,
+                source_album,
+                cancel_event=cancel_event,
+                track_name=track_info.title,
+                artist_name=track_info.artist,
+            )
+            if target_url:
+                break
+            if cancel_event and cancel_event.is_set():
+                return False, "Download cancelado pelo usuario."
+            if cookie_mode and None in search_cookie_modes:
+                log("  Busca com cookies falhou; repetindo a consulta sem cookies.")
+        if not target_url:
+            log(f"  Falha ao escolher resultado: {shorten_error(search_error)}")
+            return False, summarize_download_error(search_error, using_cookie_file)
 
     cookie_modes: list[Path | None] = [cookie_file] if cookie_file else [None]
     attempt = 0

@@ -26,11 +26,12 @@ from core.downloader import (
     migrate_legacy_cookie_file,
 )
 from core.spotify_parser import extract_playlist_data_with_metadata
+from core.youtube_source import extract_youtube_collection, is_youtube_url
 from icon_data import ICON_DATA_BASE64
 
 
 APP_EXECUTABLE_NAME = "BibliotecaOffline"
-APP_VERSION = "2.0.4"
+APP_VERSION = "2.0.5"
 APP_AUTHOR = "Edilson Charneski"
 APP_COPYRIGHT = "Copyright (c) 2026 Edilson Charneski."
 APP_USAGE_NOTE = (
@@ -184,7 +185,7 @@ class BibliotecaOfflineApp(customtkinter.CTk):
         self.url_entry = customtkinter.CTkEntry(
             self,
             height=44,
-            placeholder_text="Cole aqui a URL publica da playlist, album ou faixa do Spotify",
+            placeholder_text="Cole aqui a URL do Spotify ou YouTube (playlist, album ou faixa)",
             font=customtkinter.CTkFont(size=14),
             border_color=GOLD,
         )
@@ -733,7 +734,7 @@ class BibliotecaOfflineApp(customtkinter.CTk):
     def run_download_flow(self, playlist_url: str, destination_root: Path) -> None:
         try:
             self.append_technical_log("=" * 70)
-            self.append_log("Buscando no Spotify...")
+            self.append_log("Buscando no YouTube..." if is_youtube_url(playlist_url) else "Buscando no Spotify...")
             self.append_technical_log(f"Iniciando processo no {APP_NAME} v{APP_VERSION}...")
             self.append_technical_log(f"Log completo: {self.log_file_path}")
             self.append_technical_log(f"URL processada: {playlist_url}")
@@ -773,10 +774,17 @@ class BibliotecaOfflineApp(customtkinter.CTk):
                     "O app tentara baixar sem cookies. Se o YouTube bloquear por login/anti-bot, coloque cookies.txt nesse local."
                 )
 
-            collection_type, playlist_name, tracks = extract_playlist_data_with_metadata(
-                playlist_url,
-                self.append_technical_log,
-            )
+            if is_youtube_url(playlist_url):
+                collection_type, playlist_name, tracks = extract_youtube_collection(
+                    playlist_url,
+                    self.append_technical_log,
+                    cancel_event=self.cancel_event,
+                )
+            else:
+                collection_type, playlist_name, tracks = extract_playlist_data_with_metadata(
+                    playlist_url,
+                    self.append_technical_log,
+                )
             if not tracks:
                 self.append_log("Nenhuma musica encontrada.")
                 return
