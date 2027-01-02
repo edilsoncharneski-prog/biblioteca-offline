@@ -1,6 +1,6 @@
 # Biblioteca Offline
 
-Aplicativo desktop para Windows que transforma **playlists, álbuns e faixas públicas do Spotify** em uma biblioteca local de arquivos **MP3** organizados, com **tags ID3v2.3** e **capa do álbum** — pronto para usar no **pendrive**, **som automotivo** ou qualquer player offline.
+Aplicativo desktop para Windows que transforma **playlists, álbuns e faixas públicas do Spotify**, YouTube e Yt Musicem em uma biblioteca local de arquivos **MP3** organizados, com **tags ID3v2.3** e **capa do álbum** — pronto para usar no **pendrive**, **som automotivo** ou qualquer player offline.
 
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.0.5-d4af37)
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows-0078D6)
